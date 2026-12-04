@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EHDS – kurs och navigator för förordning (EU) 2025/327</title>
+<meta name="description" content="Kurs, presentationer, uppläsning, sökning och jämförelse av artiklar i förordningen om det europeiska hälsodataområdet (EHDS).">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Hoppa till innehållet</a>
+<header class="topbar">
+  <a class="brand" href="#/"><span class="brand-mark">EHDS</span><span class="brand-text">Hälsodataområdet<small>Förordning (EU) 2025/327</small></span></a>
+  <button class="menu-btn" aria-label="Meny" aria-expanded="false" id="menuBtn">☰</button>
+  <nav class="mainnav" id="mainnav" aria-label="Huvudmeny">
+    <a href="#/" data-nav="start">Start</a>
+    <a href="#/kurs" data-nav="kurs">Kursen</a>
+    <a href="#/forordning" data-nav="forordning">Förordningen</a>
+    <a href="#/sok" data-nav="sok">Sök</a>
+    <a href="#/jamfor" data-nav="jamfor">Jämför <span class="badge" id="cmpCount" hidden>0</span></a>
+    <a href="#/begrepp" data-nav="begrepp">Begrepp</a>
+    <a href="#/om" data-nav="om">Om</a>
+  </nav>
+</header>
+<main id="main" tabindex="-1"></main>
+<div class="player" id="player" hidden aria-live="polite">
+  <div class="player-info"><span class="player-dot"></span><span id="playerLabel">Läser upp</span></div>
+  <div class="player-ctrl">
+    <button id="pPause" title="Pausa/fortsätt" aria-label="Pausa eller fortsätt">⏸</button>
+    <button id="pStop" title="Stoppa" aria-label="Stoppa">⏹</button>
+    <label class="sr" for="pRate">Hastighet</label>
+    <select id="pRate" title="Hastighet">
+      <option value="0.8">0,8×</option><option value="0.9">0,9×</option><option value="1" selected>1×</option><option value="1.15">1,15×</option><option value="1.3">1,3×</option><option value="1.5">1,5×</option>
+    </select>
+    <label class="sr" for="pVoice">Röst</label>
+    <select id="pVoice" title="Röst"></select>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="data/ehds.js"></script>
+<script src="data/kurs.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
