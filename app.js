@@ -184,6 +184,7 @@
           <a class="btn primary" href="#/kurs">Starta kursen</a>
           <a class="btn" href="#/forordning">Bläddra i förordningen</a>
           <a class="btn" href="#/sok">Sök i texten</a>
+          <a class="btn" href="#/app">📲 Installera som app</a>
         </div>
         ${nDone ? `<p class="small muted" style="margin-top:12px">Du har slutfört ${nDone} av ${K.modules.length} moduler i den här webbläsaren.</p>` : ""}
       </div>
@@ -493,6 +494,25 @@
       </div>
       <footer class="site">Hänvisningar mellan artiklar har tagits fram automatiskt och kan innehålla enstaka fel. Kortkommandon: / = sök, ← → = byt bild, F = helskärm.</footer>`;
   }
+  let deferredInstall = null;
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstall = e; const b = $("#doInstall"); if (b) b.hidden = false; });
+  window.addEventListener("appinstalled", () => { deferredInstall = null; toast("EHDS-kursen är installerad som app."); });
+  function viewApp() {
+    const installed = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    main.innerHTML = `<div class="kicker">App</div><h1>Installera EHDS-kursen som app</h1>
+      <p class="lead">Kursen kan installeras på dator, surfplatta och mobil. Den får då en egen ikon, öppnas i ett eget fönster och fungerar även utan internet.</p>
+      ${installed ? `<div class="notice">✓ Du använder redan den installerade appen.</div>` : `<div class="row" style="margin:14px 0"><button class="btn primary" id="doInstall" ${deferredInstall ? "" : "hidden"}>📲 Installera nu</button></div>`}
+      ${location.protocol === "file:" ? `<div class="notice">Installation fungerar bara när sidan öppnas via https, till exempel på GitHub Pages – inte när index.html öppnas som lokal fil.</div>` : ""}
+      <div class="grid g2">
+        <div class="card"><h3 style="margin-top:0">Dator – Edge och Chrome</h3><ol><li>Klicka på <b>Installera nu</b> ovan, eller på installationsikonen till höger i adressfältet.</li><li>Bekräfta med <b>Installera</b>.</li><li>Appen hamnar på Start-menyn (Windows) eller i Program (Mac).</li></ol></div>
+        <div class="card"><h3 style="margin-top:0">Android – Chrome</h3><ol><li>Tryck på <b>Installera nu</b>, eller öppna menyn ⋮.</li><li>Välj <b>Installera app</b> eller <b>Lägg till på startskärmen</b>.</li></ol></div>
+        <div class="card"><h3 style="margin-top:0">iPhone och iPad – Safari${ios ? " (din enhet)" : ""}</h3><ol><li>Tryck på dela-knappen <b>⬆︎</b> längst ned.</li><li>Välj <b>Lägg till på hemskärmen</b>.</li><li>Tryck på <b>Lägg till</b>.</li></ol></div>
+        <div class="card"><h3 style="margin-top:0">Offline och uppdateringar</h3><p>All text, kursen, sök och jämför fungerar utan nät. Uppläsningen använder enhetens egna röster och fungerar oftast också offline. När kursen uppdateras på GitHub hämtar appen den nya versionen nästa gång du är uppkopplad.</p></div>
+      </div>`;
+    const b = $("#doInstall");
+    if (b) b.onclick = async () => { if (!deferredInstall) return; deferredInstall.prompt(); const r = await deferredInstall.userChoice; deferredInstall = null; b.hidden = true; if (r.outcome === "accepted") toast("Appen installeras."); };
+  }
   function notFound() { main.innerHTML = `<h1>Sidan hittades inte</h1><p><a href="#/">Till startsidan</a></p>`; }
 
   /* ---------- router ---------- */
@@ -502,7 +522,7 @@
     const [path, qs] = h.split("?"); const q = new URLSearchParams(qs || "");
     const p = path.split("/").filter(Boolean);
     const sect = p[0] || "start";
-    const navKey = { kurs: "kurs", forordning: "forordning", artikel: "forordning", skal: "forordning", bilaga: "forordning", sok: "sok", jamfor: "jamfor", begrepp: "begrepp", om: "om" }[sect] || "start";
+    const navKey = { kurs: "kurs", forordning: "forordning", artikel: "forordning", skal: "forordning", bilaga: "forordning", sok: "sok", jamfor: "jamfor", begrepp: "begrepp", om: "om", app: "app" }[sect] || "start";
     $$(".mainnav a").forEach(a => a.classList.toggle("active", a.dataset.nav === navKey));
     $("#mainnav").classList.remove("open"); $("#menuBtn").setAttribute("aria-expanded", "false");
     deckState = sect === "kurs" && p[1] ? deckState : null;
@@ -516,9 +536,10 @@
       case "jamfor": viewJamfor(q); break;
       case "begrepp": viewBegrepp(q); break;
       case "om": viewOm(); break;
+      case "app": viewApp(); break;
       default: viewStart();
     }
-    const titles = { kurs: "Kursen", forordning: "Förordningen", artikel: "Artikel " + (p[1] || ""), skal: "Skäl " + (p[1] || ""), bilaga: "Bilaga " + (p[1] || ""), sok: "Sök", jamfor: "Jämför", begrepp: "Begrepp", om: "Om" };
+    const titles = { kurs: "Kursen", forordning: "Förordningen", artikel: "Artikel " + (p[1] || ""), skal: "Skäl " + (p[1] || ""), bilaga: "Bilaga " + (p[1] || ""), sok: "Sök", jamfor: "Jämför", begrepp: "Begrepp", om: "Om", app: "Installera app" };
     document.title = (titles[sect] ? titles[sect] + " – " : "") + "EHDS – kurs och navigator";
     if (!(sect === "kurs" && p[1] && q.get("s"))) window.scrollTo(0, 0);
   }

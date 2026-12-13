@@ -15,37 +15,42 @@ Webbplatsen är statisk (HTML, CSS och JavaScript utan beroenden) och kan public
 | **Jämför** | Upp till tre artiklar, skäl eller bilagor sida vid sida, med markering av gemensamma begrepp eller ett valt ord samt färdiga jämförelseförslag. |
 | **Begrepp** | Begreppslista med länkar till definitionerna. |
 
+## Installera som app
+
+Webbplatsen är en installerbar webbapp (PWA). Öppna den via GitHub Pages och välj **📲 Installera app** i menyn. Den fungerar på dator (Edge, Chrome), Android och iPhone/iPad (Safari → Dela → Lägg till på hemskärmen). Den installerade appen fungerar även offline.
+
 ## Publicera på GitHub Pages
 
-1. Skapa ett nytt publikt repo på GitHub, till exempel `EHDS-kurs`.
-2. Ladda upp **innehållet** i den här mappen (så att `index.html` ligger i repots rot). Det enklaste sättet är *Add file → Upload files* och att dra in alla filer och mappar.
-3. Gå till **Settings → Pages**, välj *Deploy from a branch*, gren `main` och mapp `/ (root)`, och spara.
-4. Efter en eller två minuter finns sidan på `https://<användarnamn>.github.io/EHDS-kurs/`.
+Alla filer ligger direkt i repots rot – inga undermappar.
 
-Sidan fungerar också lokalt: öppna `index.html` direkt i webbläsaren.
+1. Ladda upp alla filer med *Add file → Upload files* och klicka på *Commit changes*.
+2. Gå till **Settings → Pages**, välj *Deploy from a branch*, gren `main` och mapp `/ (root)`.
 
-## Struktur
+## Filer
 
 ```
-index.html          Skal och navigering
-assets/style.css    Utseende (ljust och mörkt läge)
-assets/app.js       Router, presentationer, uppläsning, sök och jämför
-data/ehds.js        Förordningstexten, strukturerad (genererad)
-data/kurs.js        Kursmoduler, bilder, manus, frågor och begrepp (redigera här)
-tools/              Skript som genererar data/ehds.js från EUT-PDF:en
+index.html               Skal och navigering
+style.css                Utseende (ljust och mörkt läge)
+app.js                   Router, presentationer, uppläsning, sök, jämför och installation
+ehds.js                  Förordningstexten, strukturerad (genererad)
+kurs.js                  Kursmoduler, bilder, manus, frågor och begrepp (redigera här)
+manifest.webmanifest     Appens namn, färger och ikoner
+sw.js                    Service worker för offlineläge – höj VERSION när filer ändras
+icon-*.png, apple-touch-icon.png, favicon.png   Ikoner
+extract.py, structure.py Skript som genererar ehds.js från EUT-PDF:en
 ```
 
 ### Redigera kursen
 
-All kurstext finns i `data/kurs.js`. Varje modul har `slides` (titel, punkter, artikelhänvisningar och `notes` som används som manus och uppläsningstext), `reflect` och `quiz`.
+All kurstext finns i `kurs.js`. Varje modul har `slides` (titel, punkter, artikelhänvisningar och `notes` som används som manus och uppläsningstext), `reflect` och `quiz`.
 
 ### Generera om förordningstexten
 
 ```bash
 pip install pdfplumber
-python3 tools/extract.py OJ_L_202500327_SV_TXT.pdf paras.json
-python3 tools/structure.py paras.json ehds.json
-python3 -c "import json;d=json.load(open('ehds.json'));open('data/ehds.js','w').write('window.EHDS = '+json.dumps(d,ensure_ascii=False)+';')"
+python3 extract.py OJ_L_202500327_SV_TXT.pdf paras.json
+python3 structure.py paras.json ehds.json
+python3 -c "import json;d=json.load(open('ehds.json'));open('ehds.js','w').write('window.EHDS = '+json.dumps(d,ensure_ascii=False)+';')"
 ```
 
 ## Uppläsning

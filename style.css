@@ -184,3 +184,6 @@ mark.common{background:var(--mark2)}
 .notice{border-left:4px solid var(--accent-2);background:var(--paper);padding:12px 16px;border-radius:8px;margin:14px 0}
 footer.site{margin-top:40px;font-size:.85rem;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
 @media print{.topbar,.player,.toolbar,.deck-ctrl,.tree{display:none}.reader,.card{box-shadow:none;border:0}}
+
+.install-link{border:1px solid var(--accent)}
+@media (display-mode: standalone){.install-link{display:none}}
